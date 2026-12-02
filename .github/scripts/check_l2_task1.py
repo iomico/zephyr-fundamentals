@@ -2,7 +2,7 @@
 """Check l2-task1: the course repo forked, blinky built for the student's board.
 
 Requirements (tasks.md, Lecture 2):
-  1. Fork iomico-public/zephyr-course and set up the workspace: the pushed repo is
+  1. Fork iomico/zephyr-fundamentals and set up the workspace: the pushed repo is
      the fork itself, with `app/` at its root (not a Zephyr tree, not the west
      workspace around it).
   2. Build the LED blink app for the student's board, declared in `board.txt`
@@ -35,7 +35,7 @@ from homework_report import Report
 from check_l8_task1 import strip_comments
 import board as board_info  # imports Zephyr's scripts only when resolving, so layout checks run without Zephyr
 
-UPSTREAM = "iomico-public/zephyr-course"
+UPSTREAM = "iomico/zephyr-fundamentals"
 PERIOD_MS = 1000
 SRC_EXT = (".c", ".cpp", ".cc")
 TOGGLE_CALLS = ("gpio_pin_toggle_dt", "gpio_pin_toggle", "gpio_pin_set_dt", "gpio_pin_set",
@@ -82,10 +82,10 @@ def call_args(code, name):
 
 # ---------------------------------------------------------------- layout
 def check_layout(report, root):
-    """True when the repo is the zephyr-course fork with app/ at its root."""
+    """True when the repo is the zephyr-fundamentals fork with app/ at its root."""
     entries = set(os.listdir(root))
     if "Kconfig.zephyr" in entries or {"arch", "kernel"} <= entries:
-        report.check(False, "the repository is your zephyr-course fork",
+        report.check(False, "the repository is your zephyr-fundamentals fork",
                      fix=f"Push `l2-task1` to your fork of `{UPSTREAM}` with `app/` at the repository root; "
                          "the tag currently points at a copy of the Zephyr source tree.")
         return False
@@ -104,7 +104,7 @@ def check_layout(report, root):
                          fix=fix, path=os.path.join(moved, "CMakeLists.txt") if moved != "." else "CMakeLists.txt")
             return False
         if workspace:
-            fix = ("Push `l2-task1` from your zephyr-course repository itself, not the west workspace around "
+            fix = ("Push `l2-task1` from your zephyr-fundamentals repository itself, not the west workspace around "
                    "it, so `app/` is at the repository root.")
         else:
             fix = (f"Keep the `app/` folder from `{UPSTREAM}` at the repository root; "

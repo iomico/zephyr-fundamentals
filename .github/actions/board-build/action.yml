@@ -19,7 +19,7 @@ inputs:
     description: extra BOARD_ROOT folders to find `target` in, relative to the course repo, space separated
     default: ''
   workspace:
-    description: west workspace folder that holds the course repo as zephyr-course/
+    description: west workspace folder that holds the course repo as zephyr-fundamentals/
     default: ws
   build-dir:
     description: build folder, relative to the workspace
@@ -44,8 +44,8 @@ runs:
         args=()
         [ -z "$TARGET" ] || args+=(--target "$TARGET")
         for r in $BOARD_ROOTS; do args+=(--board-root "$r"); done
-        python3 zephyr-course/.github/scripts/board.py resolve \
-          --root zephyr-course --json board.json --github-output "$GITHUB_OUTPUT" "${args[@]}"
+        python3 zephyr-fundamentals/.github/scripts/board.py resolve \
+          --root zephyr-fundamentals --json board.json --github-output "$GITHUB_OUTPUT" "${args[@]}"
 
     # Only the HALs this board needs (e.g. hal_stm32 + cmsis_6), cached per west.yml and board family.
     - name: Cache modules
@@ -53,7 +53,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: ${{ inputs.workspace }}/deps/modules
-        key: zephyr-modules-${{ hashFiles(format('{0}/zephyr-course/west.yml', inputs.workspace)) }}-${{ steps.resolve.outputs.projects-key }}
+        key: zephyr-modules-${{ hashFiles(format('{0}/zephyr-fundamentals/west.yml', inputs.workspace)) }}-${{ steps.resolve.outputs.projects-key }}
 
     - name: Fetch modules
       if: steps.resolve.outputs.projects != ''
@@ -80,7 +80,7 @@ runs:
         fi
         if ! $ok; then
           echo "::warning::Could not fetch the modules for this board (${PROJECTS}); the build is skipped."
-          python3 zephyr-course/.github/scripts/board.py mark board.json setup=failed
+          python3 zephyr-fundamentals/.github/scripts/board.py mark board.json setup=failed
         fi
 
     - name: Cache toolchain
@@ -102,7 +102,7 @@ runs:
         if ! west sdk install --install-base "$HOME" --no-hosttools --toolchains "$TOOLCHAIN" \
              --personal-access-token "$GH_TOKEN"; then
           echo "::warning::Could not install the $TOOLCHAIN toolchain; the build is skipped."
-          python3 zephyr-course/.github/scripts/board.py mark board.json setup=failed
+          python3 zephyr-fundamentals/.github/scripts/board.py mark board.json setup=failed
         fi
 
     - name: Build
@@ -131,5 +131,5 @@ runs:
         # A board defined in the repo itself (the L5 custom board): the folder that holds its boards/.
         [ -z "$BOARD_ROOT_DIR" ] || extra=(-- "-DBOARD_ROOT=$BOARD_ROOT_DIR")
         # A failed build is feedback, not a CI error: the checker quotes the log's first error.
-        west build -p -b "$BOARD" -d "$BUILD_DIR" "${SOURCE:-zephyr-course/$APP_DIR}" "${extra[@]}" 2>&1 | tee build.log || true
-        python3 zephyr-course/.github/scripts/board.py mark board.json build_log=build.log
+        west build -p -b "$BOARD" -d "$BUILD_DIR" "${SOURCE:-zephyr-fundamentals/$APP_DIR}" "${extra[@]}" 2>&1 | tee build.log || true
+        python3 zephyr-fundamentals/.github/scripts/board.py mark board.json build_log=build.log

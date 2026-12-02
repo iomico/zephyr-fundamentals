@@ -70,7 +70,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: ws/zephyr-course
+          path: ws/zephyr-fundamentals
 
       - uses: actions/setup-python@v5
         with:
@@ -79,13 +79,13 @@ jobs:
       # A Zephyr tree or a whole west workspace can't be set up; the check step explains why.
       - name: Check the repository layout
         id: layout
-        run: echo "ok=$(python3 zephyr-course/.github/scripts/check_l2_task1.py --root zephyr-course --layout-only)" >> "$GITHUB_OUTPUT"
+        run: echo "ok=$(python3 zephyr-fundamentals/.github/scripts/check_l2_task1.py --root zephyr-fundamentals --layout-only)" >> "$GITHUB_OUTPUT"
 
-      - uses: ./ws/zephyr-course/.github/actions/zephyr-setup
+      - uses: ./ws/zephyr-fundamentals/.github/actions/zephyr-setup
         if: steps.layout.outputs.ok == 'true'
 
       # Builds app/ for the board in board.txt and writes board.json.
-      - uses: ./ws/zephyr-course/.github/actions/board-build
+      - uses: ./ws/zephyr-fundamentals/.github/actions/board-build
         if: steps.layout.outputs.ok == 'true'
         with:
           app: app
@@ -94,7 +94,7 @@ jobs:
         run: |
           args=()
           [ "${{ steps.layout.outputs.ok }}" != true ] || args=(--build-dir build --board-info board.json)
-          python3 zephyr-course/.github/scripts/check_l2_task1.py --root zephyr-course "${args[@]}" --json result.json
+          python3 zephyr-fundamentals/.github/scripts/check_l2_task1.py --root zephyr-fundamentals "${args[@]}" --json result.json
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -148,21 +148,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: ws/zephyr-course
+          path: ws/zephyr-fundamentals
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - uses: ./ws/zephyr-course/.github/actions/zephyr-setup
+      - uses: ./ws/zephyr-fundamentals/.github/actions/zephyr-setup
 
       # Normally app/; a separate app folder with the heartbeat work is accepted too.
       - name: Find the app folder
         id: app
-        run: echo "dir=$(python3 zephyr-course/.github/scripts/check_l4_task1.py --root zephyr-course --print-app)" >> "$GITHUB_OUTPUT"
+        run: echo "dir=$(python3 zephyr-fundamentals/.github/scripts/check_l4_task1.py --root zephyr-fundamentals --print-app)" >> "$GITHUB_OUTPUT"
 
       # Builds for the board in board.txt (native_sim when there is none) and writes board.json.
-      - uses: ./ws/zephyr-course/.github/actions/board-build
+      - uses: ./ws/zephyr-fundamentals/.github/actions/board-build
         with:
           app: ${{ steps.app.outputs.dir }}
 
@@ -170,8 +170,8 @@ jobs:
         env:
           APP_DIR: ${{ steps.app.outputs.dir }}
         run: >
-          python3 zephyr-course/.github/scripts/check_l4_task1.py
-          --root zephyr-course --app "$APP_DIR"
+          python3 zephyr-fundamentals/.github/scripts/check_l4_task1.py
+          --root zephyr-fundamentals --app "$APP_DIR"
           --build-dir build --board-info board.json
           --json result.json
 
@@ -201,7 +201,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: ws/zephyr-course
+          path: ws/zephyr-fundamentals
 
       - uses: actions/setup-python@v5
         with:
@@ -210,12 +210,12 @@ jobs:
       # The board folder Zephyr should build (empty when there is none; the check step explains).
       - name: Find the custom board
         id: board
-        run: python3 zephyr-course/.github/scripts/check_l5.py --task "$TASK" --root zephyr-course --print-board --github-output "$GITHUB_OUTPUT"
+        run: python3 zephyr-fundamentals/.github/scripts/check_l5.py --task "$TASK" --root zephyr-fundamentals --print-board --github-output "$GITHUB_OUTPUT"
 
-      - uses: ./ws/zephyr-course/.github/actions/zephyr-setup
+      - uses: ./ws/zephyr-fundamentals/.github/actions/zephyr-setup
         if: steps.board.outputs.board != ''
 
-      - uses: ./ws/zephyr-course/.github/actions/board-build
+      - uses: ./ws/zephyr-fundamentals/.github/actions/board-build
         if: steps.board.outputs.board != ''
         with:
           target: ${{ steps.board.outputs.board }}
@@ -228,7 +228,7 @@ jobs:
         run: |
           args=()
           [ -z "$FOUND" ] || args=(--build-dir build --board-info board.json)
-          python3 zephyr-course/.github/scripts/check_l5.py --task "$TASK" --root zephyr-course "${args[@]}" --json result.json
+          python3 zephyr-fundamentals/.github/scripts/check_l5.py --task "$TASK" --root zephyr-fundamentals "${args[@]}" --json result.json
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -256,13 +256,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: ws/zephyr-course
+          path: ws/zephyr-fundamentals
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - uses: ./ws/zephyr-course/.github/actions/zephyr-setup
+      - uses: ./ws/zephyr-fundamentals/.github/actions/zephyr-setup
         with:
           requirements: base build-test run-test
 
@@ -271,17 +271,17 @@ jobs:
         run: |
           coverage=()
           if [ "$TASK" = l8-task2 ]; then
-            coverage=(--coverage --coverage-tool gcovr --coverage-basedir zephyr-course/app/modules/ring_buf)
+            coverage=(--coverage --coverage-tool gcovr --coverage-basedir zephyr-fundamentals/app/modules/ring_buf)
           fi
-          west twister -T zephyr-course/tests/ring_buf -p native_sim --outdir twister-out --inline-logs "${coverage[@]}"
+          west twister -T zephyr-fundamentals/tests/ring_buf -p native_sim --outdir twister-out --inline-logs "${coverage[@]}"
 
       - name: Check the tests
         run: |
           if [ "$TASK" = l8-task2 ]; then
-            python3 zephyr-course/.github/scripts/check_l8_task2.py --root zephyr-course \
+            python3 zephyr-fundamentals/.github/scripts/check_l8_task2.py --root zephyr-fundamentals \
               --twister-out twister-out --platform native_sim --json result.json
           else
-            python3 zephyr-course/.github/scripts/check_l8_task1.py --root zephyr-course \
+            python3 zephyr-fundamentals/.github/scripts/check_l8_task1.py --root zephyr-fundamentals \
               --twister-json twister-out/twister.json --platform native_sim --json result.json
           fi
 
@@ -312,23 +312,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: ws/zephyr-course
+          path: ws/zephyr-fundamentals
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - uses: ./ws/zephyr-course/.github/actions/zephyr-setup
+      - uses: ./ws/zephyr-fundamentals/.github/actions/zephyr-setup
         with:
           requirements: base build-test run-test
 
       # Normally app/; another app folder with the task's work is accepted too.
       - name: Find the app folder
         id: app
-        run: echo "dir=$(python3 zephyr-course/.github/scripts/check_l6_l7.py --task "$TASK" --root zephyr-course --print-app)" >> "$GITHUB_OUTPUT"
+        run: echo "dir=$(python3 zephyr-fundamentals/.github/scripts/check_l6_l7.py --task "$TASK" --root zephyr-fundamentals --print-app)" >> "$GITHUB_OUTPUT"
 
       # Builds for the board in board.txt (native_sim when there is none) and writes board.json.
-      - uses: ./ws/zephyr-course/.github/actions/board-build
+      - uses: ./ws/zephyr-fundamentals/.github/actions/board-build
         with:
           app: ${{ steps.app.outputs.dir }}
 
@@ -338,9 +338,9 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          git -C zephyr-course fetch --quiet --depth 1 origin "$BASE_REF"
-          rm -rf zephyr-course/tests/custom_led zephyr-course/tests/custom_led_shell
-          git -C zephyr-course checkout FETCH_HEAD -- tests/custom_led tests/custom_led_shell
+          git -C zephyr-fundamentals fetch --quiet --depth 1 origin "$BASE_REF"
+          rm -rf zephyr-fundamentals/tests/custom_led zephyr-fundamentals/tests/custom_led_shell
+          git -C zephyr-fundamentals checkout FETCH_HEAD -- tests/custom_led tests/custom_led_shell
 
       # native_sim builds with the runner's gcc. Compiler warnings in the student's code are not
       # test failures, hence --disable-warnings-as-errors.
@@ -350,15 +350,15 @@ jobs:
           ZEPHYR_TOOLCHAIN_VARIANT: host
         run: |
           case "$TASK" in l6-*) dir=custom_led ;; *) dir=custom_led_shell ;; esac
-          west twister -T "zephyr-course/tests/$dir" -s "homework.${TASK/-/_}" -p native_sim \
+          west twister -T "zephyr-fundamentals/tests/$dir" -s "homework.${TASK/-/_}" -p native_sim \
             --outdir twister-out --inline-logs --disable-warnings-as-errors
 
       - name: Check the driver and shell code
         env:
           APP_DIR: ${{ steps.app.outputs.dir }}
         run: >
-          python3 zephyr-course/.github/scripts/check_l6_l7.py --task "$TASK"
-          --root zephyr-course --app "$APP_DIR"
+          python3 zephyr-fundamentals/.github/scripts/check_l6_l7.py --task "$TASK"
+          --root zephyr-fundamentals --app "$APP_DIR"
           --build-dir build --board-info board.json
           --twister-out twister-out
           --json result.json

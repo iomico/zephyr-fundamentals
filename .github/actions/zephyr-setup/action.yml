@@ -1,12 +1,12 @@
 name: Zephyr setup for native_sim
 description: >
   Fetch Zephyr (no vendor HALs) and the host tools to build and test on native_sim.
-  Expects the course repo checked out at <workspace>/zephyr-course. Sets ZEPHYR_BASE,
+  Expects the course repo checked out at <workspace>/zephyr-fundamentals. Sets ZEPHYR_BASE,
   and PYTHONPATH so the checkers can import kconfiglib.
 
 inputs:
   workspace:
-    description: west workspace folder that holds the course repo as zephyr-course/
+    description: west workspace folder that holds the course repo as zephyr-fundamentals/
     default: ws
   requirements:
     description: Zephyr requirement sets to install, space separated (scripts/requirements-<name>.txt)
@@ -26,7 +26,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: ${{ inputs.workspace }}/deps/zephyr
-        key: zephyr-src-${{ hashFiles(format('{0}/zephyr-course/west.yml', inputs.workspace)) }}
+        key: zephyr-src-${{ hashFiles(format('{0}/zephyr-fundamentals/west.yml', inputs.workspace)) }}
 
     # Only Zephyr itself: native_sim needs none of the vendor HALs; board-build fetches the ones a board needs.
     - name: Fetch Zephyr
@@ -34,7 +34,7 @@ runs:
       working-directory: ${{ inputs.workspace }}
       run: |
         pip install west
-        west init -l zephyr-course
+        west init -l zephyr-fundamentals
         west update --narrow -o=--depth=1 zephyr
         # The course app calls find_package(Zephyr) without HINTS, so register Zephyr with CMake.
         west zephyr-export

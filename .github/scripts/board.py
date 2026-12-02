@@ -11,7 +11,7 @@ and `native_sim` is the choice for students without hardware. Every task with
 app code (L2, L4, L6, L7) is then built for that board. Tests still run on
 native_sim, since CI cannot run real hardware.
 
-    board.py resolve --root zephyr-course --json board.json [--github-output FILE]
+    board.py resolve --root zephyr-fundamentals --json board.json [--github-output FILE]
         Reads board.txt, checks the board exists in this Zephyr, and records what
         the build needs: the SDK toolchain and the west projects (HALs) to fetch.
     board.py mark board.json setup=failed
@@ -445,7 +445,7 @@ def check_build(report, info, build_dir, app, require_file=False, what="the app"
     if not built:
         if info.get("declared"):
             log = info.get("build_log")
-            err, path, line = first_error(log, info.get("root") or "zephyr-course") if log else (None, None, None)
+            err, path, line = first_error(log, info.get("root") or "zephyr-fundamentals") if log else (None, None, None)
             hint = devicetree_hint(log, board) if log else None
             detail = (f" {hint}" if hint else f" The first error is `{err}`." if err
                       else " The build step of this run shows the error.")
