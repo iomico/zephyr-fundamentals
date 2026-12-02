@@ -1,8 +1,7 @@
-# Zephyr Training Environment
+# Zephyr Fundamentals by iomico
 
-Welcome to the Zephyr RTOS training! This repository includes a ready-to-use
-development environment based on Zephyr 4.3.0, which you can set up in one of
-three ways:
+Welcome to the Zephyr Fundamentals Course by iomico! This repository includes a ready-to-use
+development environment based on Zephyr v4.5.0.
 
 ---
 
